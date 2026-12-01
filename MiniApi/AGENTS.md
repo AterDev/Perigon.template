@@ -39,7 +39,7 @@
 ## Minimal API 与 AOT 规则
 
 - Endpoint group 继承 `RestEndpointBase` 并提供 `public static void MapEndpoints(IEndpointRouteBuilder)`，由源生成的 `MapEndpointGroups()` 注册。
-- handler 优先使用具名 `public static` typed method；绑定来源和响应契约保持静态可分析。
+- 路由 handler 必须使用具名 `public static` typed method，并添加简短的标准 XML `<summary>`；绑定来源和响应契约保持静态可分析。
 - Endpoint 负责路由、绑定、授权、验证和 HTTP 结果；业务流程与数据访问进入 Manager/Service。
 - 新增 DTO、converter、多态、反射、动态代码、程序集扫描、DI 自动发现、实体模型或第三方依赖时必须评估 AOT/Trim。
 - 优先源生成、显式注册和静态映射。不要用 warning suppression 或 linker descriptor 掩盖未理解的可达性问题。
@@ -58,6 +58,7 @@
 
 - 当前AI工具中要安装 aspire 插件,`https://github.com/microsoft/aspire-skills`
 - Perigon 架构、CLI、生成、Endpoint/Manager/模型和模板约定：`perigon`。
+- 根据实体生成 DTO、Manager 和 Endpoint：`minimal-api-aot-generation`；按适用场景使用 DTO 的 `ToEntity`、`FromEntity` 和 `ApplyTo`，生成的方法使用完整方法体。`BusinessException` 首参数使用语言资源键，并补齐支持的语言资源。
 - Native AOT、Trim、RDG、JSON、反射、依赖和发布兼容：`native-aot`。
 - AppHost、资源、启停、状态、日志或部署：使用环境中可用的 Aspire skill；普通构建/测试直接使用 `dotnet`。
 - 需求、设计、迭代 PD/PT、实现记录：使用模板项目内的 `docs`。

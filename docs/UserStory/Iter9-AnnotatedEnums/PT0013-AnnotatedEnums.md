@@ -28,3 +28,14 @@
 
 - [x] 修复打包顺序；Linux CI 干净检出验证 task DLL 和 SDK 10/11 Web 项目 XML 生成后上传 1.1.3，两套模板已切换。
 - [x] NuGet 公开索引可用；仅使用 nuget.org 与全新包缓存生成并构建新项目，验证构建和发布根目录的 `enum-meta.generated.xml`。
+
+## 2026-12-01 — OpenAPI 完整类型名称
+
+- Status: in-progress。MiniApi 将组件 schema ID 配置为完整 CLR 类型名；保留框架对基础类型的内联处理及泛型参数。同步更新 OpenAPI 契约测试的类型名称。
+- Verification: `dotnet build MiniApi/src/Services/ApiService/ApiService.csproj --no-restore --disable-build-servers -m:1 -v quiet` 和 `dotnet build MiniApi/tests/ApiTest/ApiTest.csproj --no-restore --disable-build-servers -m:1 -v quiet` 通过。关联宿主的隔离 OpenAPI 文档及 CLI 生成客户端验证通过。
+- Remaining: 模板 Aspire 集成测试需要可用容器和数据库，未运行；未重新执行 Native AOT 发布。
+## 2026-12-01 — operationId 自动生成
+
+- Status: in-progress。MiniApi 注册 `OperationIdTransformer`，对缺失名称的 Minimal API 依据 Tag 和 handler 方法名生成 `Tag_Method`，去除 Async 后缀，已有名称不覆盖。
+- Verification: MiniApi ApiTest 项目构建通过，登录 OpenAPI 契约测试新增 `User_Login` 断言；Modules 同实现的 3 项单元测试和 142 项实际 operationId 唯一性检查通过。
+- Remaining: 模板完整 Aspire 集成测试和 Native AOT 发布未执行。转换器读取 endpoint 元数据中的 MethodInfo，不扫描程序集或调用动态代码；Native AOT 运行时表现仍待实际发布验证。

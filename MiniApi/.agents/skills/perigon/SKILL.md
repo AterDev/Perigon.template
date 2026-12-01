@@ -29,6 +29,7 @@ description: MiniApi 项目开发入口。用于 Perigon CLI/MCP、Minimal API E
 | CLI、MCP、Studio、代码生成、模块安装/打包 | [references/perigon-cli.md](references/perigon-cli.md) |
 | 选择模板、理解目录、服务注入、配置与 AppHost 边界 | [references/architecture.md](references/architecture.md) |
 | 实体、DbContext、模型、Manager、Endpoint、缓存/日志/鉴权 | [references/backend.md](references/backend.md) |
+| 根据实体生成 MiniApi DTO、Manager 和 Endpoint | [minimal-api-aot-generation](../minimal-api-aot-generation/SKILL.md) |
 | 安装外部业务模块（确认其支持 MiniApi/AOT 时） | [references/module.md](references/module.md) |
 | Angular 页面、菜单、i18n 与生成客户端 | [references/angular.md](references/angular.md) |
 | 清理、迁移、OpenAPI、菜单和镜像脚本 | [references/scripts.md](references/scripts.md) |

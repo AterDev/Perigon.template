@@ -120,31 +120,32 @@ public class UserEndpointTests
         var document = JsonNode.Parse(json)!;
         var paths = document["paths"]!;
         var operation = paths["/api/users/login"]!["post"]!;
+        await Assert.That(operation["operationId"]!.GetValue<string>()).IsEqualTo("User_Login");
         await Assert.That(operation["summary"]!.GetValue<string>()).IsEqualTo("用户登录");
         await Assert.That(operation["tags"]![0]!.GetValue<string>()).IsEqualTo("User");
         var requestBody = operation["requestBody"]!;
         await Assert.That(requestBody["description"]).IsNull();
         await Assert.That(requestBody["content"]!["application/json"]!["schema"]!["$ref"]!.GetValue<string>())
-            .IsEqualTo("#/components/schemas/UserLoginDto");
-        var requestSchema = document["components"]!["schemas"]!["UserLoginDto"]!;
+            .IsEqualTo("#/components/schemas/CommonMod.Models.UserDtos.UserLoginDto");
+        var requestSchema = document["components"]!["schemas"]!["CommonMod.Models.UserDtos.UserLoginDto"]!;
         await Assert.That(requestSchema["required"]!.AsArray()
             .Any(item => item!.GetValue<string>() == "userName")).IsTrue();
         await Assert.That(requestSchema["required"]!.AsArray()
             .Any(item => item!.GetValue<string>() == "password")).IsTrue();
         await Assert.That(operation["responses"]!["200"]!["content"]!["application/json"]!["schema"]!["$ref"]!.GetValue<string>())
-            .IsEqualTo("#/components/schemas/UserInfoDto");
+            .IsEqualTo("#/components/schemas/CommonMod.Models.UserDtos.UserInfoDto");
         await Assert.That(operation["responses"]!["400"]!["content"]!["application/problem+json"]!["schema"]!["$ref"]!.GetValue<string>())
-            .IsEqualTo("#/components/schemas/ErrorResult");
+            .IsEqualTo("#/components/schemas/Perigon.AspNetCore.Models.ErrorResult");
         foreach (var status in new[] { "403", "404" })
         {
             await Assert.That(operation["responses"]![status]!["content"]!["application/problem+json"]!["schema"]!["$ref"]!.GetValue<string>())
-                .IsEqualTo("#/components/schemas/ErrorResult");
+                .IsEqualTo("#/components/schemas/Perigon.AspNetCore.Models.ErrorResult");
         }
-        var errorSchema = document["components"]!["schemas"]!["ErrorResult"]!;
+        var errorSchema = document["components"]!["schemas"]!["Perigon.AspNetCore.Models.ErrorResult"]!;
         await Assert.That(errorSchema["properties"]!["errors"]).IsNotNull();
         await Assert.That(errorSchema["properties"]!["traceId"]).IsNotNull();
         await Assert.That(paths["/api/auth/login"]).IsNull();
-        var genderSchema = document["components"]!["schemas"]!["GenderType"]!;
+        var genderSchema = document["components"]!["schemas"]!["Perigon.AspNetCore.Models.GenderType"]!;
         await Assert.That(document["openapi"]!.GetValue<string>().StartsWith("3.1.")).IsTrue();
         await Assert.That(genderSchema["x-enumData"]).IsNull();
         var enumData = genderSchema["oneOf"]!.AsArray();

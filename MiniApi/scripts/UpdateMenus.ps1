@@ -39,7 +39,7 @@ try {
     Write-Host "production"
   }
   
-  $url = $url + '/api/admin/SystemMenu/sync/MyProjectNameDefaultKey'
+  $url = $url + '/api/sysMenu/sync/MyProjectNameDefaultKey'
   Write-Host 'request:'$url;
   $res = Invoke-RestMethod -Method 'Post' -Uri $url -Body ($content) -ContentType "application/json;charset=utf-8" 
   Write-Host $res

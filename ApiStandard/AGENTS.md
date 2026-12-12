@@ -7,7 +7,7 @@
 - 以官方文档、仓库代码、配置、工具帮助和实际验证为事实依据，不做猜测，不使用不成熟或非官方的方案；
 - 遵循项目层级结构和分层边界，非必要不进行抽象，不使用接口；
 - 代码和注释保持良好格式，使用官方推荐写法，命名清晰、注释简洁，避免非必要的重复验证和处理;
-- 纯调研或只读审查不额外生成文档。所有修改都必须在结束前同步对应迭代 PT、当前 Git 用户的月度进度文件 和受影响 PD，记录实现结果和验证证据。
+- 纯调研或只读审查不额外生成文档。用户可见行为、公开契约、需求范围、架构或数据方案变更须同步对应 PT/PD 与月度进度，记录实现和验证证据；纯测试、格式或不改变行为的内部修复可在 PT 和月度进度中简要记录。
 - 代码修改后执行与影响面匹配的最小充分验证。没有实现证据和通过的必需验证，不宣称任务完成。
 
 ## 技术栈
@@ -32,7 +32,7 @@
   - 产品需求/设计索引：`docs/UserStory/Demand.md`、`docs/UserStory/Design.md`
   - 迭代功能设计：`docs/UserStory/Iter<number>-<Name>/PD<4-digit>-<Module>.md`
   - 迭代计划与实现记录：`docs/Development/Iter<number>-<Name>/PT<4-digit>-<Module>.md`
-  - 个人月度进度：`docs/Developoment/<username>/ProjectTracking-<YYYY-MM>.md`（用户名取 `git config user.name`，月份取本地当前年月；读取和创建规则见 `delivery-loop`）
+  - 个人月度进度：`docs/Development/<username>/ProjectTracking-<YYYY-MM>.md`（用户名取 `git config user.name`，月份取本地当前年月；读取和创建规则见 `delivery-loop`）
 - 脚本：`scripts`
 - 测试：`tests`
 - Razor 模板：`templates`
@@ -67,7 +67,7 @@
 3. 实现前检查需求覆盖、产物矛盾、无来源任务、依赖和验证空缺；阻断问题未解决时不开始。
 4. 按依赖执行最小 ready task，每项实现后立即验证。只在完成条件满足且验证通过后勾选任务。
 5. 实现后对照意图检查 Completeness、Correctness、Coherence。缺口以新任务追加，不改写已完成记录。
-6. 每次代码修改后立即更新 PT 的 checkbox、进度、实现结果和验证证据，同步 当前 Git 用户的月度进度文件 及受影响 PD，直到完成或明确阻塞。
+6. 每个 ready task 完成后更新相应进度和验证证据；用户可见行为、契约、架构或数据方案变化同步受影响 PD 与月度进度。阻塞只暂停依赖该问题的任务，其余独立部分继续完成。
 
 ## 完成定义
 

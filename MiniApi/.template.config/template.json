@@ -53,8 +53,8 @@
         },
         {
           "choice": "Angular",
-          "description": "Using Angular 21+ with Material",
-          "displayName": "Angular 21+"
+          "description": "Using Angular 22+ with Material",
+          "displayName": "Angular 22+"
         }
       ],
       "defaultValue": "None",

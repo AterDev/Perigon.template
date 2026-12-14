@@ -21,7 +21,7 @@ docs/
     ├── Changelog.md
     └── Iter<number>-<IterationName>/
         └── PT<4-digit>-<ModuleName>.md
-└── Developoment/<username>/ProjectTracking-<YYYY-MM>.md
+└── Development/<username>/ProjectTracking-<YYYY-MM>.md
 ```
 
 - `Demand.md`：产品目标、范围和迭代/PD 目录；不承载某个模块的详细需求。

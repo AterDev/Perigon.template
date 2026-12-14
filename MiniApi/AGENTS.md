@@ -32,7 +32,7 @@
   - 总览：`docs/UserStory/Demand.md`、`docs/UserStory/Design.md`
   - 功能设计：`docs/UserStory/Iter<number>-<Name>/PD<4-digit>-<Module>.md`
   - 计划记录：`docs/Development/Iter<number>-<Name>/PT<4-digit>-<Module>.md`
-  - 个人月度进度：`docs/Developoment/<username>/ProjectTracking-<YYYY-MM>.md`（用户名取 `git config user.name`，月份取本地当前年月；读取和创建规则见 `delivery-loop`）
+  - 个人月度进度：`docs/Development/<username>/ProjectTracking-<YYYY-MM>.md`（用户名取 `git config user.name`，月份取本地当前年月；读取和创建规则见 `delivery-loop`）
 - 脚本：`scripts`
 - 测试：`tests`
 

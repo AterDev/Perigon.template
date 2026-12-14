@@ -7,12 +7,12 @@
 - 以官方文档、仓库代码、配置、工具帮助和实际验证为事实依据，不做猜测，不使用不成熟或非官方的方案；
 - 遵循项目层级结构和分层边界，非必要不进行抽象，不使用接口；
 - 代码和注释保持良好格式，使用官方推荐写法，命名清晰、注释简洁，避免非必要的重复验证和处理;
-- 纯调研或只读审查不产生文档。所有修改都必须在结束前同步对应迭代 PT、当前 Git 用户的月度进度文件 和受影响 PD，记录实现、验证及 AOT 影响；
+- 纯调研或只读审查不产生文档。用户可见行为、公开契约、需求范围、架构、数据方案或 AOT 行为变更须同步对应 PT/PD 与月度进度，记录实现和验证证据；纯测试、格式或不改变行为的内部修复可在 PT 和月度进度中简要记录。
 - 代码修改后执行与影响面匹配的最小充分验证。没有实现证据和通过的必需验证，不宣称任务完成。
 
 ## 技术栈与架构边界
 
-1. C# 14、.NET 11、ASP.NET Core Minimal API, Perigon.Postgres。
+1. C# 14、.NET 11、ASP.NET Core Minimal API、Perigon.PostgreSQL。
 2. ApiService 默认启用 Native AOT、Trim、Request Delegate Generator。
 3. Aspire 17+ 负责 PostgreSQL、缓存、服务编排和可观测性。
 4. 前端默认使用 Angular 22+，具体以仓库现有代码和版本为准。
@@ -24,7 +24,7 @@
   - Endpoint groups：`Endpoints`
 - 业务逻辑：`src/Modules`，按模块划分
 - 实体：`src/Definition/Entity`
-- DbContext(Perigon.Postgres)：`src/Definition/EntityFramework`
+- DbContext(Perigon.PostgreSQL)：`src/Definition/EntityFramework`
 - 共享定义：`src/Definition/Share`
 - 服务扩展：`src/Definition/ServiceDefaults`
 - AppHost：`src/AppHost`
@@ -56,7 +56,7 @@
 
 ## 工具与 skill 路由
 
-- 当前AI工具中要安装 aspire 插件,`https://github.com/microsoft/aspire-skills`
+- AppHost、资源、启停、状态、日志或部署任务优先使用当前环境已有的 Aspire skill 或 CLI。只有任务确实需要而环境缺少相应能力时，才提示可选安装 Aspire skills；普通构建、测试和只读检查无需安装插件。
 - Perigon 架构、CLI、生成、Endpoint/Manager/模型和模板约定：`perigon`。
 - 根据实体生成 DTO、Manager 和 Endpoint：`minimal-api-aot-generation`；按适用场景使用 DTO 的 `ToEntity`、`FromEntity` 和 `ApplyTo`，生成的方法使用完整方法体。`BusinessException` 首参数使用语言资源键，并补齐支持的语言资源。
 - Native AOT、Trim、RDG、JSON、反射、依赖和发布兼容：`native-aot`。
@@ -76,7 +76,7 @@
 3. 实现前检查需求覆盖、依赖、验证以及 Minimal API/AOT 风险；阻断问题未解决时不开始。
 4. 按依赖执行最小 ready task，每项实现后立即验证；AOT-sensitive 任务按 `native-aot` 验证。
 5. 对照意图检查 Completeness、Correctness、Coherence；缺口以新任务追加。
-6. 每次代码修改后更新 PT 的 checkbox、进度、实现结果、验证/AOT 证据，同步 当前 Git 用户的月度进度文件 和受影响 PD。
+6. 每个 ready task 完成后更新相应进度和验证证据；用户可见行为、契约、架构、数据方案或 AOT 变化同步受影响 PD 与月度进度。阻塞只暂停依赖该问题的任务，其余独立部分继续完成。
 
 ## 完成定义
 

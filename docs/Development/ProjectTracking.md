@@ -2,6 +2,8 @@
 
 - PD0015 / PT0015：两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 两个模板的 .editorconfig 均建议采用块体方法和 Allman 换行风格。
 
+- 2026-12-21：新增认证配置驱动的授权验证需求。两个模板根据 `Authentication` 下的有效配置注册认证方案和授权验证，允许多种登录方式并存，并移除 `ComponentOption.AuthType`；设计与计划见 PD0014、PT0014。OAuth 使用 Issuer 和 Audience，未配置有效认证时记录警告，受保护接口返回 401。
+
 - 2026-11-22：MiniApi 升级到 Aspire 17.0.0，迁移 AppHost SDK 和 ApiService 项目注册，并启用 PostgreSQL 和 Redis REPL。方案与验证见 PD0005、PT0005。
 
 - 2026-11-19：MiniApi 模板 Angular 前端升级至 22.3.0，锁定 CLI/Build/Material/CDK/Compiler CLI、TypeScript 6.0.3 及 Node/pnpm engines；同步 Angular reference 的 Agent Skills、业务模块拆分和入口路由约定，验证冻结安装与 `pnpm build`，详见 PT0010。

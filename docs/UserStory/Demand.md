@@ -44,6 +44,7 @@ Perigon.template 维护 ApiStandard 和 MiniApi 两套 .NET 项目模板，并�
 | `Iter8-MiniApiDbSet` | [PD0012-MiniApiDbSet](./Iter8-MiniApiDbSet/PD0012-MiniApiDbSet.md) | DataAccess | in progress | 支持 Native AOT 下的 DbSet 自动属性 |
 
 | `Iter9-AnnotatedEnums` | [PD0013-AnnotatedEnums](./Iter9-AnnotatedEnums/PD0013-AnnotatedEnums.md) | OpenAPI | in progress | 使用标准 schema 描述 MiniApi 枚举 |
+| `Iter10-AuthenticationConfiguration` | [PD0014-AuthenticationConfiguration](./Iter10-AuthenticationConfiguration/PD0014-AuthenticationConfiguration.md) | Authentication | in progress | 根据 Authentication 有效配置注册多种认证并注入授权验证 |
 | `Iter11-CodeFormatting` | [PD0015-CodeFormatting](./Iter11-CodeFormatting/PD0015-CodeFormatting.md) | Skill | done | 两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 |
 
 ## 编号规则

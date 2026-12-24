@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
@@ -265,67 +267,115 @@ public static class WebExtensions
         IConfiguration configuration
     )
     {
-        services
-            .AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
+        var jwt = configuration.GetSection(JwtOption.ConfigPath).Get<JwtOption>();
+        var oauth = configuration.GetSection(OAuthOption.ConfigPath).Get<OAuthOption>();
+        var useJwt = jwt != null
+            && !string.IsNullOrWhiteSpace(jwt.Sign)
+            && !string.IsNullOrWhiteSpace(jwt.ValidIssuer)
+            && !string.IsNullOrWhiteSpace(jwt.ValidAudiences);
+        var useOAuth = oauth != null
+            && Uri.TryCreate(oauth.Issuer, UriKind.Absolute, out var issuer)
+            && (issuer.Scheme == Uri.UriSchemeHttps
+                || (!oauth.RequireHttpsMetadata && issuer.Scheme == Uri.UriSchemeHttp))
+            && !string.IsNullOrWhiteSpace(oauth.Audience);
+
+        if (!useJwt && !useOAuth
+            && !HasProvider(configuration, "Microsoft")
+            && !HasProvider(configuration, "Google"))
+        {
+            // 保留授权检查，避免未配置认证时受保护的接口被放行。
+            services.AddAuthentication("Disabled")
+                .AddScheme<AuthenticationSchemeOptions, DisabledAuthenticationHandler>("Disabled", null);
+            services.AddOptions<AuthenticationOptions>().Configure<ILoggerFactory>((_, factory) =>
+                factory.CreateLogger(typeof(WebExtensions)).LogWarning(
+                    "Authentication 未配置有效的认证方式，受保护的接口将返回 401。"));
+            return services;
+        }
+
+        const string bearer = JwtBearerDefaults.AuthenticationScheme;
+        const string cookies = CookieAuthenticationDefaults.AuthenticationScheme;
+        var authentication = services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = useJwt || useOAuth ? bearer : cookies;
+            options.DefaultChallengeScheme = options.DefaultAuthenticateScheme;
+            options.DefaultSignInScheme = cookies;
+        }).AddCookie(cookies);
+
+        if (useJwt && useOAuth)
+        {
+            authentication.AddScheme<AuthenticationSchemeOptions, CombinedBearerHandler>(
+                bearer, options => options.ForwardChallenge = "Jwt");
+        }
+
+        if (useJwt)
+        {
+            authentication.AddJwtBearer(useOAuth ? "Jwt" : bearer, options =>
             {
                 options.SaveToken = true;
-                var componentOption = configuration.GetSection(ComponentOption.ConfigPath).Get<ComponentOption>();
-                var jwtOption = configuration.GetSection(JwtOption.ConfigPath).Get<JwtOption>();
-                var oauthOption = configuration.GetSection(OAuthOption.ConfigPath).Get<OAuthOption>();
-
-                if (componentOption?.AuthType == AuthType.Jwt)
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    var sign = jwtOption?.Sign;
-                    if (string.IsNullOrEmpty(sign))
-                    {
-                        throw new Exception("未找到有效的Jwt配置");
-                    }
-                    options.TokenValidationParameters = new TokenValidationParameters()
-                    {
-
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(sign)),
-                        ValidIssuer = jwtOption?.ValidIssuer,
-                        ValidAudience = jwtOption?.ValidAudiences,
-                        ValidateIssuer = true,
-                        ValidateLifetime = true,
-                        RequireExpirationTime = true,
-                        ValidateIssuerSigningKey = true,
-                    };
-                }
-                else if (componentOption?.AuthType == AuthType.OAuth)
-                {
-                    options.Authority = oauthOption?.Authority;
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidateAudience = true,
-                        ValidateIssuerSigningKey = true,
-                        ValidAudiences = oauthOption?.Audiences,
-                        ClockSkew = TimeSpan.FromMinutes(5),
-                    };
-                    options.RequireHttpsMetadata = oauthOption?.RequireHttpsMetadata ?? true;
-                }
-                options.Events = new JwtBearerEvents
-                {
-                    OnAuthenticationFailed = context =>
-                    {
-                        Console.WriteLine("Authentication failed: {0}", context.Exception);
-                        return Task.CompletedTask;
-                    },
-                    OnTokenValidated = context =>
-                    {
-                        return Task.CompletedTask;
-                    },
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt!.Sign)),
+                    ValidIssuer = jwt.ValidIssuer,
+                    ValidAudience = jwt.ValidAudiences,
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    RequireExpirationTime = true,
+                    ValidateIssuerSigningKey = true,
                 };
-            })
-            .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme);
+            });
+        }
+
+        if (useOAuth)
+        {
+            authentication.AddJwtBearer(useJwt ? "OAuth" : bearer, options =>
+            {
+                options.SaveToken = true;
+                // 通过签发者的 OIDC 发现文档获取签名密钥。
+                options.Authority = oauth!.Issuer;
+                options.RequireHttpsMetadata = oauth.RequireHttpsMetadata;
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = oauth.Issuer,
+                    ValidAudience = oauth.Audience,
+                };
+            });
+        }
         return services;
+    }
+
+    private static bool HasProvider(IConfiguration configuration, string provider)
+    {
+        var section = configuration.GetSection($"Authentication:{provider}");
+        return Utils.NoEmptyItem(section["ClientId"], section["ClientSecret"], section["CallbackUrl"])
+            && section["CallbackUrl"]!.StartsWith('/');
+    }
+
+    private sealed class DisabledAuthenticationHandler(
+        Microsoft.Extensions.Options.IOptionsMonitor<AuthenticationSchemeOptions> options,
+        ILoggerFactory logger,
+        UrlEncoder encoder
+    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    {
+        protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
+            Task.FromResult(AuthenticateResult.NoResult());
+    }
+
+    // 先在本地验证，失败时再使用 OAuth 的发现文档和签名密钥。
+    private sealed class CombinedBearerHandler(
+        Microsoft.Extensions.Options.IOptionsMonitor<AuthenticationSchemeOptions> options,
+        Microsoft.Extensions.Logging.ILoggerFactory logger,
+        UrlEncoder encoder
+    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+    {
+        protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
+        {
+            var result = await Context.AuthenticateAsync("Jwt");
+            return result.Failure == null ? result : await Context.AuthenticateAsync("OAuth");
+        }
     }
 
     /// <summary>
@@ -344,7 +394,7 @@ public static class WebExtensions
         var msClientSecret = section.GetValue<string>("Microsoft:ClientSecret");
         var msCallBackUrl = section.GetValue<string>("Microsoft:CallbackUrl");
 
-        if (Utils.NoEmptyItem(msClientId, msClientSecret, msCallBackUrl))
+        if (HasProvider(configuration, "Microsoft"))
         {
             services
                 .AddAuthentication()
@@ -367,7 +417,7 @@ public static class WebExtensions
         var googleClientId = section.GetValue<string>("Google:ClientId");
         var googleClientSecret = section.GetValue<string>("Google:ClientSecret");
         var googleCallBackUrl = section.GetValue<string>("Google:CallbackUrl");
-        if (Utils.NoEmptyItem(googleClientId, googleClientSecret, googleCallBackUrl))
+        if (HasProvider(configuration, "Google"))
         {
             services
                 .AddAuthentication()

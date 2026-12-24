@@ -11,21 +11,11 @@ public class ComponentOption
     public CacheType Cache { get; set; } = CacheType.Memory;
 
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public AuthType AuthType { get; set; } = AuthType.Jwt;
-
-    [JsonConverter(typeof(JsonStringEnumConverter))]
     public MQType MQType { get; set; } = MQType.None;
     public bool UseCors { get; set; } = true;
     public bool UseSMS { get; set; }
     public bool UseSmtp { get; set; }
     public bool UseAWSS3 { get; set; }
-}
-
-public enum AuthType
-{
-    Jwt,
-    Cookie,
-    OAuth,
 }
 
 public enum CacheType

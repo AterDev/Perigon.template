@@ -1,6 +1,6 @@
 # 项目跟踪
 
-- PD0015 / PT0015：两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。
+- PD0015 / PT0015：两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 两个模板的 .editorconfig 均建议采用块体方法和 Allman 换行风格。
 
 - 2026-11-22：MiniApi 升级到 Aspire 17.0.0，迁移 AppHost SDK 和 ApiService 项目注册，并启用 PostgreSQL 和 Redis REPL。方案与验证见 PD0005、PT0005。
 

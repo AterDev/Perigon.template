@@ -65,6 +65,8 @@ description: 执行或审计 Perigon 迭代开发计划，持续核对 PD 需求
 
 ## 验证和收敛
 
+仅在 Implementation mode 下执行以下写入步骤。AI 编写、修改或生成 C# 代码后，必须在构建和测试前执行 `dotnet format <解决方案或项目路径> --include <文件路径列表>`，用空格分隔本次新增和修改的 .cs 文件路径。检查格式化差异，不能仅用 `--verify-no-changes` 代替格式化。
+
 实现后执行只读验证：
 
 | 维度 | 检查 |

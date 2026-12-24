@@ -34,6 +34,7 @@
 | `Iter7-MiniApiDatabaseInitialization` | [PD0011-MiniApiDatabaseInitialization](./Iter7-MiniApiDatabaseInitialization/PD0011-MiniApiDatabaseInitialization.md) | MiniApi 数据库初始化通过异步查询检查演示用户，避免调用 Perigon.PostgreSQL 不支持的同步查询 | complete |
 | `Iter8-MiniApiDbSet` | [PD0012-MiniApiDbSet](./Iter8-MiniApiDbSet/PD0012-MiniApiDbSet.md) | 源生成初始化 DbSet 自动属性并按池租约重新绑定 | in progress |
 | `Iter9-AnnotatedEnums` | [PD0013-AnnotatedEnums](./Iter9-AnnotatedEnums/PD0013-AnnotatedEnums.md) | MiniApi OpenAPI annotated enumerations | in-progress |
+| `Iter11-CodeFormatting` | [PD0015-CodeFormatting](./Iter11-CodeFormatting/PD0015-CodeFormatting.md) | 两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 | done |
 
 ## 全局设计决策
 

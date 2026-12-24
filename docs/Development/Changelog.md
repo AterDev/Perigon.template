@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- 两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。
+
 ### Added
 
 - 两套模板使用 SourceGeneration 1.1.5。源码生成器仅在宿主 `ModuleDemand/<ModuleName>` 下找到对应实现类和同模块的同名 Demand 接口时生成注册。同一实现的多个接口共享 scoped 实例。

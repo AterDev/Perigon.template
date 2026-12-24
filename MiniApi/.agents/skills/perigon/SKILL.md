@@ -43,8 +43,9 @@ description: MiniApi 项目开发入口。用于 Perigon CLI/MCP、Minimal API E
 2. 检查现有实现和 Perigon 实时帮助；可生成的骨架优先由 CLI/MCP 生成。
 3. 按 Minimal API 架构边界补齐业务代码，并审查静态绑定、公开契约和所有生成内容。
 4. 若实体或公开接口变化，依次处理迁移/OpenAPI/客户端，不跳过契约同步。
-5. 运行最小充分验证；AOT-sensitive 变更必须包含 Native AOT publish 和必要的运行验证，报告任何未执行项。
-6. 任何 AI coding 后使用 `docs` 和 `delivery-loop` 同步当前 PT 的实现结果、验证/AOT 证据、当前个人月度进度和受影响 PD；文档未同步不属于完成。
+5. AI 编写、修改或生成 C# 代码后，必须在构建和测试前执行 `dotnet format <解决方案或项目路径> --include <文件路径列表>`，用空格分隔本次新增和修改的 .cs 文件路径。检查格式化差异，不能仅用 `--verify-no-changes` 代替格式化。
+6. 运行最小充分验证；AOT-sensitive 变更必须包含 Native AOT publish 和必要的运行验证，报告任何未执行项。
+7. 任何 AI coding 后使用 `docs` 和 `delivery-loop` 同步当前 PT 的实现结果、验证/AOT 证据、当前个人月度进度和受影响 PD；文档未同步不属于完成。
 
 ## 后台任务与初始化
 

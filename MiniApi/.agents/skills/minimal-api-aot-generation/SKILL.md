@@ -24,5 +24,6 @@ description: 根据实体模型为 Perigon MiniApi 生成 DTO、Manager 和 Mini
 ## 完成检查
 
 - 确认 DTO、handler、业务逻辑、权限、可空性、查询边界与错误响应满足需求；检查 OpenAPI、Request Delegate Generator 和 JSON source context，必要时更新客户端。
+- AI 编写、修改或生成 C# 代码后，必须在构建和测试前执行 `dotnet format <解决方案或项目路径> --include <文件路径列表>`，用空格分隔本次新增和修改的 .cs 文件路径。检查格式化差异，不能仅用 `--verify-no-changes` 代替格式化。
 - 构建并按仓库规则执行修改文件的 `dotnet format whitespace --verify-no-changes` 和 IDE0011 检查。涉及 endpoint、DTO、序列化或资源的变更按 `native-aot` skill 评估风险，必要时执行 publish 与运行验证，记录失败和未覆盖项；需要时使用 `test` skill 验证真实 HTTP 契约。
 - 按 `docs` 和 `delivery-loop` 更新适用的计划与实现记录。保留已有用户修改；不要隐式打包、提交或发布。

@@ -1,11 +1,5 @@
-using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.IdentityModel.Tokens;
 using Perigon.AspNetCore.Converters;
 using ServiceDefaults;
 using ServiceDefaults.Middleware;
@@ -15,7 +9,7 @@ using System.Threading.RateLimiting;
 
 namespace ServiceDefaults;
 
-public static class WebExtensions
+public static partial class WebExtensions
 {
     /// <summary>
     /// 注册和配置Web服务依赖
@@ -35,7 +29,7 @@ public static class WebExtensions
     }
 
     /// <summary>
-    /// 添加web服务组件，如身份认证/授权/swagger/cors
+    /// 添加web服务组件，如授权/swagger/cors
     /// </summary>
     /// <param name="services"></param>
     /// <param name="configuration"></param>
@@ -46,8 +40,6 @@ public static class WebExtensions
     )
     {
         services.AddAuthentication(configuration);
-        services.AddThirdAuthentication(configuration);
-
         services.AddAuthorize();
         services.AddCors(configuration);
         services.AddRateLimiter();
@@ -98,7 +90,6 @@ public static class WebExtensions
                 options.SwaggerEndpoint("../openapi/v1.json", "API v1"));
         }
 
-        //app.UseMiddleware<JwtMiddleware>();
         app.UseMiddleware<GlobalExceptionMiddleware>();
         app.UseAuthentication();
         app.UseAuthorization();
@@ -183,184 +174,6 @@ public static class WebExtensions
         return services;
     }
 
-    /// <summary>
-    /// 添加 jwt 验证
-    /// </summary>
-    /// <param name="services"></param>
-    /// <param name="configuration"></param>
-    /// <returns></returns>
-    /// <exception cref="Exception"></exception>
-    public static IServiceCollection AddAuthentication(
-        this IServiceCollection services,
-        IConfiguration configuration
-    )
-    {
-        var jwt = configuration.GetSection(JwtOption.ConfigPath).Get<JwtOption>();
-        var oauth = configuration.GetSection(OAuthOption.ConfigPath).Get<OAuthOption>();
-        var useJwt = jwt != null
-            && !string.IsNullOrWhiteSpace(jwt.Sign)
-            && !string.IsNullOrWhiteSpace(jwt.ValidIssuer)
-            && !string.IsNullOrWhiteSpace(jwt.ValidAudiences);
-        var useOAuth = oauth != null
-            && Uri.TryCreate(oauth.Issuer, UriKind.Absolute, out var issuer)
-            && (issuer.Scheme == Uri.UriSchemeHttps
-                || (!oauth.RequireHttpsMetadata && issuer.Scheme == Uri.UriSchemeHttp))
-            && !string.IsNullOrWhiteSpace(oauth.Audience);
-
-        if (!useJwt && !useOAuth
-            && !HasProvider(configuration, "Microsoft")
-            && !HasProvider(configuration, "Google"))
-        {
-            // 保留授权检查，避免未配置认证时受保护的接口被放行。
-            services.AddAuthentication("Disabled")
-                .AddScheme<AuthenticationSchemeOptions, DisabledAuthenticationHandler>("Disabled", null);
-            services.AddOptions<AuthenticationOptions>().Configure<ILoggerFactory>((_, factory) =>
-                factory.CreateLogger(typeof(WebExtensions)).LogWarning(
-                    "Authentication 未配置有效的认证方式，受保护的接口将返回 401。"));
-            return services;
-        }
-
-        const string bearer = JwtBearerDefaults.AuthenticationScheme;
-        const string cookies = CookieAuthenticationDefaults.AuthenticationScheme;
-        var authentication = services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = useJwt || useOAuth ? bearer : cookies;
-            options.DefaultChallengeScheme = options.DefaultAuthenticateScheme;
-            options.DefaultSignInScheme = cookies;
-        }).AddCookie(cookies);
-
-        if (useJwt && useOAuth)
-        {
-            authentication.AddScheme<AuthenticationSchemeOptions, CombinedBearerHandler>(
-                bearer, options => options.ForwardChallenge = "Jwt");
-        }
-
-        if (useJwt)
-        {
-            authentication.AddJwtBearer(useOAuth ? "Jwt" : bearer, options =>
-            {
-                options.SaveToken = true;
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt!.Sign)),
-                    ValidIssuer = jwt.ValidIssuer,
-                    ValidAudience = jwt.ValidAudiences,
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = true,
-                    RequireExpirationTime = true,
-                    ValidateIssuerSigningKey = true,
-                };
-            });
-        }
-
-        if (useOAuth)
-        {
-            authentication.AddJwtBearer(useJwt ? "OAuth" : bearer, options =>
-            {
-                options.SaveToken = true;
-                // 通过签发者的 OIDC 发现文档获取签名密钥。
-                options.Authority = oauth!.Issuer;
-                options.RequireHttpsMetadata = oauth.RequireHttpsMetadata;
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateIssuerSigningKey = true,
-                    ValidIssuer = oauth.Issuer,
-                    ValidAudience = oauth.Audience,
-                };
-            });
-        }
-        return services;
-    }
-
-    private static bool HasProvider(IConfiguration configuration, string provider)
-    {
-        var section = configuration.GetSection($"Authentication:{provider}");
-        return Utils.NoEmptyItem(section["ClientId"], section["ClientSecret"], section["CallbackUrl"])
-            && section["CallbackUrl"]!.StartsWith('/');
-    }
-
-    private sealed class DisabledAuthenticationHandler(
-        Microsoft.Extensions.Options.IOptionsMonitor<AuthenticationSchemeOptions> options,
-        ILoggerFactory logger,
-        UrlEncoder encoder
-    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-    {
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync() =>
-            Task.FromResult(AuthenticateResult.NoResult());
-    }
-
-    // 先在本地验证，失败时再使用 OAuth 的发现文档和签名密钥。
-    private sealed class CombinedBearerHandler(
-        Microsoft.Extensions.Options.IOptionsMonitor<AuthenticationSchemeOptions> options,
-        Microsoft.Extensions.Logging.ILoggerFactory logger,
-        UrlEncoder encoder
-    ) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-    {
-        protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
-        {
-            var result = await Context.AuthenticateAsync("Jwt");
-            return result.Failure == null ? result : await Context.AuthenticateAsync("OAuth");
-        }
-    }
-
-    /// <summary>
-    /// 添加第三方认证（如微软）
-    /// </summary>
-    /// <param name="services"></param>
-    /// <param name="configuration"></param>
-    /// <returns></returns>
-    public static IServiceCollection AddThirdAuthentication(
-        this IServiceCollection services,
-        IConfiguration configuration
-    )
-    {
-        var section = configuration.GetSection("Authentication");
-        var msClientId = section.GetValue<string>("Microsoft:ClientId");
-        var msClientSecret = section.GetValue<string>("Microsoft:ClientSecret");
-        var msCallBackUrl = section.GetValue<string>("Microsoft:CallbackUrl");
-
-        if (HasProvider(configuration, "Microsoft"))
-        {
-            services
-                .AddAuthentication()
-                .AddMicrosoftAccount(
-                    MicrosoftAccountDefaults.AuthenticationScheme,
-                    options =>
-                    {
-                        options.AuthorizationEndpoint =
-                            "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize";
-                        options.TokenEndpoint =
-                            "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
-                        options.ClientId = msClientId!;
-                        options.ClientSecret = msClientSecret!;
-                        options.CallbackPath = msCallBackUrl;
-                        options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                    }
-                );
-        }
-
-        var googleClientId = section.GetValue<string>("Google:ClientId");
-        var googleClientSecret = section.GetValue<string>("Google:ClientSecret");
-        var googleCallBackUrl = section.GetValue<string>("Google:CallbackUrl");
-        if (HasProvider(configuration, "Google"))
-        {
-            services
-                .AddAuthentication()
-                .AddGoogle(options =>
-                {
-                    options.ClientId = googleClientId!;
-                    options.ClientSecret = googleClientSecret!;
-                    options.CallbackPath = googleCallBackUrl;
-                    options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-                });
-        }
-
-        return services;
-    }
-
     public static IServiceCollection AddCors(
         this IServiceCollection services,
         IConfiguration configuration
@@ -394,6 +207,19 @@ public static class WebExtensions
             );
         });
         return services;
+    }
+
+    /// <summary>根据 Authentication 配置注册有效方案。</summary>
+    public static IServiceCollection AddAuthentication(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var section = configuration.GetSection(AuthenticationOption.ConfigPath);
+        services.Configure<AuthenticationOption>(section);
+        services.Configure<JwtOption>(configuration.GetSection(JwtOption.ConfigPath));
+        var options = section.Get<AuthenticationOption>() ?? new AuthenticationOption();
+        services.AddLogging();
+        return RegisterAuthentication(services, options);
     }
 
     public static IServiceCollection AddAuthorize(this IServiceCollection services)

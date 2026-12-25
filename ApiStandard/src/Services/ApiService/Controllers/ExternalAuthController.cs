@@ -7,42 +7,33 @@ namespace ApiService.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ExternalAuthController(ILogger<ExternalAuthController> logger) : ControllerBase
+public class ExternalAuthController(ILogger<ExternalAuthController> logger,
+    IAuthenticationSchemeProvider? schemes = null) : ControllerBase
 {
-    /// <summary>
-    /// Microsft login
-    /// </summary>
-    /// <param name="returnUrl"></param>
-    /// <returns></returns>
     [HttpGet("signin-microsoft")]
-    public ActionResult SignInMicrosoft(string returnUrl = "/")
+    public Task<ActionResult> SignInMicrosoft(string returnUrl = "/")
     {
-        var props = new AuthenticationProperties
-        {
-            RedirectUri = Url.Action(
-                nameof(GetToken),
-                new { type = MicrosoftAccountDefaults.AuthenticationScheme, returnUrl }
-            ),
-        };
-        return Challenge(props, "Microsoft");
+        return SignInExternal(MicrosoftAccountDefaults.AuthenticationScheme, returnUrl);
     }
 
-    /// <summary>
-    /// Google login
-    /// </summary>
-    /// <param name="returnUrl"></param>
-    /// <returns></returns>
     [HttpGet("signin-google")]
-    public ActionResult SignInGoogle(string returnUrl = "/")
+    public Task<ActionResult> SignInGoogle(string returnUrl = "/")
     {
-        var props = new AuthenticationProperties
+        return SignInExternal(GoogleDefaults.AuthenticationScheme, returnUrl);
+    }
+
+    private async Task<ActionResult> SignInExternal(string scheme, string returnUrl)
+    {
+        if (schemes is null || await schemes.GetSchemeAsync(scheme) is null)
         {
-            RedirectUri = Url.Action(
-                nameof(GetToken),
-                new { type = GoogleDefaults.AuthenticationScheme, returnUrl }
-            ),
+            return NotFound();
+        }
+
+        var properties = new AuthenticationProperties
+        {
+            RedirectUri = Url.Action(nameof(GetToken), new { type = scheme, returnUrl }),
         };
-        return Challenge(props, "Google");
+        return Challenge(properties, scheme);
     }
 
     /// <summary>
@@ -56,15 +47,13 @@ public class ExternalAuthController(ILogger<ExternalAuthController> logger) : Co
     {
         logger.LogInformation("{type} login callback initiated.", type);
 
-        // 验证外部登录信息
-        var result = await HttpContext.AuthenticateAsync(
-            MicrosoftAccountDefaults.AuthenticationScheme
-        );
-        if (!result.Succeeded)
+        if (type is not (MicrosoftAccountDefaults.AuthenticationScheme or GoogleDefaults.AuthenticationScheme)
+            || schemes is null || await schemes.GetSchemeAsync(type) is null)
         {
-            result = await HttpContext.AuthenticateAsync(GoogleDefaults.AuthenticationScheme);
+            return NotFound();
         }
 
+        var result = await HttpContext.AuthenticateAsync(type);
         if (!result.Succeeded)
         {
             logger.LogWarning("External authentication failed for type: {type}", type);

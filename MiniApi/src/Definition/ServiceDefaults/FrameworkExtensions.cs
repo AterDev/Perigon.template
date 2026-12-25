@@ -30,7 +30,6 @@ public static class FrameworkExtensions
             builder.AddCache(components);
             builder.AddDbContext();
             builder.Services.AddSingleton<AppDbFactory>();
-            builder.Services.AddScoped<JwtService>();
             // builder.Services.AddScoped<SmtpService>();
             return builder;
         }
@@ -51,7 +50,6 @@ public static class FrameworkExtensions
                 config.GetSection(LoginSecurityPolicyOption.ConfigPath)
             );
 
-            builder.Services.Configure<JwtOption>(config.GetSection(JwtOption.ConfigPath));
             builder.Services.Configure<CacheOption>(config.GetSection(CacheOption.ConfigPath));
 
             return builder;

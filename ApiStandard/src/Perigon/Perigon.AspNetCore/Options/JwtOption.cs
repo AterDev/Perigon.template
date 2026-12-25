@@ -5,6 +5,7 @@ namespace Perigon.AspNetCore.Options;
 public class JwtOption
 {
     public const string ConfigPath = "Authentication:Jwt";
+    public bool Enabled { get; set; } = true;
 
     [SetsRequiredMembers]
     public JwtOption()
@@ -14,9 +15,18 @@ public class JwtOption
         Sign = string.Empty;
     }
 
-    public required string ValidAudiences { get; set; }
-    public required string ValidIssuer { get; set; }
-    public required string Sign { get; set; }
+    public required string ValidAudiences
+    {
+        get; set;
+    }
+    public required string ValidIssuer
+    {
+        get; set;
+    }
+    public required string Sign
+    {
+        get; set;
+    }
 
     /// <summary>
     /// 过期时间:秒

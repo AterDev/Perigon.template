@@ -71,7 +71,9 @@ MiniApi 使用可被 OpenAPI 和 Request Delegate Generator 静态分析的 type
 - 缓存使用模板的 `CacheService` / HybridCache；键包含必要租户边界，值大小和过期策略按数据变化频率设置。
 - 应用日志使用 `ILogger` 和 OpenTelemetry；导出端点使用 `OTEL_EXPORTER_OTLP_ENDPOINT`。
 - 业务审计日志结构化记录操作者、动作、模块、目标和描述；大量落库使用队列 + HostedService，避免阻塞主请求，同时保证关闭/失败策略明确。
-- JWT/第三方认证配置完整时由模板注册。生产 JWT 必须配置 Sign、Issuer、Audiences；OAuth/OIDC 生产环境要求 HTTPS metadata。
+- 通过现有的 `builder.AddMiddlewareServices()` 注册 Web 服务。WebExtensions 在 ConfigureWebMiddleware 内调用 `services.AddAuthentication(configuration)`，不要在 Program.cs 重复注册方案。
+- 使用 Authentication 配置选择方案。通过原生 Configure 或 PostConfigure 定制已注册方案的命名选项。单一令牌方案名为 Bearer，同时启用时分别为 Jwt 和 OAuth。切换方案后重启服务。
+- `Authentication` 下的 Jwt、OAuth、Microsoft、Google 各自通过 Enabled 开关控制。默认 true，仍须配置完整。JWT 需要 Sign、ValidIssuer、ValidAudiences，OAuth/OIDC 需要 Issuer、Audience，外部登录需要 ClientId、ClientSecret 和以 / 开头的 CallbackUrl。密钥通过 Secret 或环境变量注入，生产 OAuth/OIDC 使用 HTTPS 元数据。
 - 登录时若需识别租户，应先从可信域名/标识解析租户，再把 `tenant_id` / `tenant_type` 写入 Token。
 
 ## 数据库变更

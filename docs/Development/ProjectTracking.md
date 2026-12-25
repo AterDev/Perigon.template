@@ -2,6 +2,8 @@
 
 - PD0015 / PT0015：两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 两个模板的 .editorconfig 均建议采用块体方法和 Allman 换行风格。
 
+- PD0016 / PT0016：WebExtensions 统一注册认证。各方案支持独立开关，使用原生 Options 定制已注册方案。
+
 - 2026-12-21：新增认证配置驱动的授权验证需求。两个模板根据 `Authentication` 下的有效配置注册认证方案和授权验证，允许多种登录方式并存，并移除 `ComponentOption.AuthType`；设计与计划见 PD0014、PT0014。OAuth 使用 Issuer 和 Audience，未配置有效认证时记录警告，受保护接口返回 401。
 
 - 2026-11-22：MiniApi 升级到 Aspire 17.0.0，迁移 AppHost SDK 和 ApiService 项目注册，并启用 PostgreSQL 和 Redis REPL。方案与验证见 PD0005、PT0005。

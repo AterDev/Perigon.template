@@ -50,7 +50,9 @@
 - 共享能力放 `Definition/Share` 或 `ServiceDefaults`，服务专属能力留在 ApiService；不要为少量代码增加新层。
 - 缓存键包含必要的数据隔离维度，值大小与过期策略按变化频率设置。
 - 日志使用 `ILogger` 与 OpenTelemetry，不记录 token、密码或敏感正文。
-- JWT/OAuth 生产配置通过 Secret/环境变量注入；生产 OAuth/OIDC 要求 HTTPS metadata。
+- 通过现有的 `builder.AddMiddlewareServices()` 注册 Web 服务。WebExtensions 在 ConfigureWebMiddleware 内调用 `services.AddAuthentication(configuration)`，不要在 Program.cs 重复注册方案。
+- 使用 Authentication 配置选择方案。通过原生 Configure 或 PostConfigure 定制已注册方案的命名选项。单一令牌方案名为 Bearer，同时启用时分别为 Jwt 和 OAuth。切换方案后重启服务。
+- `Authentication` 下的 Jwt、OAuth、Microsoft、Google 各自通过 Enabled 开关控制。默认 true，仍须配置完整。JWT 需要 Sign、ValidIssuer、ValidAudiences，OAuth/OIDC 需要 Issuer、Audience，外部登录需要 ClientId、ClientSecret 和以 / 开头的 CallbackUrl。密钥通过 Secret 或环境变量注入，生产 OAuth/OIDC 使用 HTTPS 元数据。
 - 反射、动态代码、程序集扫描、通用 JSON helper 和新第三方包都是 AOT-sensitive；实现和审查时使用 `native-aot`。
 
 ## 数据库变更

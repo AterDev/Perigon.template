@@ -47,6 +47,7 @@ Perigon.template 维护 ApiStandard 和 MiniApi 两套 .NET 项目模板，并�
 | `Iter10-AuthenticationConfiguration` | [PD0014-AuthenticationConfiguration](./Iter10-AuthenticationConfiguration/PD0014-AuthenticationConfiguration.md) | Authentication | in progress | 根据 Authentication 有效配置注册多种认证并注入授权验证 |
 | `Iter11-CodeFormatting` | [PD0015-CodeFormatting](./Iter11-CodeFormatting/PD0015-CodeFormatting.md) | Skill | done | 两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 |
 | `Iter12-AuthenticationExtensions` | [PD0016-AuthenticationExtensions](./Iter12-AuthenticationExtensions/PD0016-AuthenticationExtensions.md) | Authentication | done | WebExtensions 统一注册认证。各方案支持独立开关，使用原生 Options 定制已注册方案。 |
+| `Iter13-AngularMaterialIcons` | [PD0017-AngularMaterialIcons](./Iter13-AngularMaterialIcons/PD0017-AngularMaterialIcons.md) | Frontend | done | 修复两套 Angular 模板 Material Symbols 图标与列表、菜单文字的垂直对齐。 |
 
 ## 编号规则
 

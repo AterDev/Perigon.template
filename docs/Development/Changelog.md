@@ -14,6 +14,8 @@
 
 ### Changed
 
+- 两套 Angular 模板将 `.material-symbols-outlined` 的字号固定为 24px，使 Material Symbols 图标与 `mat-icon` 外盒一致，修复列表和菜单中图标与文字的视觉垂直对齐问题。详见 PD0017、PT0017。
+
 - 两套模板的认证启用判断改为读取 `Authentication` 下实际有效的配置，支持多种登录方式并存并注入对应授权验证；`ComponentOption` 不再包含 `AuthType`。详见 PD0014、PT0014。OAuth 使用 Issuer 和 Audience，未配置有效认证时记录警告，受保护接口返回 401。
 
 - MiniApi OpenAPI 改用 3.1 annotated enumerations 描述整数枚举，移除 `x-enumData` 和专用源生成器。共享生成器新增 Web 项目枚举自动发现与 `enum-meta.generated.xml` 构建产物；两套模板依赖已切换至 1.1.3；1.1.2 曾因缺少构建任务 DLL 而不可用。

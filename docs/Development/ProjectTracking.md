@@ -4,6 +4,10 @@
 
 - PD0016 / PT0016：WebExtensions 统一注册认证。各方案支持独立开关，使用原生 Options 定制已注册方案。
 
+- PD0017 / PT0017：两套 Angular 模板将 `.material-symbols-outlined` 固定为 24px，修复 Material 图标在列表和菜单中与文字垂直不居中的问题。
+
+- 2026-12-29：两套 Angular 模板为 Material Symbols 指定 24px 字号，使图标字形与 `mat-icon` 外盒一致，修复列表和菜单中的视觉垂直对齐问题；设计与计划见 PD0017、PT0017。
+
 - 2026-12-21：新增认证配置驱动的授权验证需求。两个模板根据 `Authentication` 下的有效配置注册认证方案和授权验证，允许多种登录方式并存，并移除 `ComponentOption.AuthType`；设计与计划见 PD0014、PT0014。OAuth 使用 Issuer 和 Audience，未配置有效认证时记录警告，受保护接口返回 401。
 
 - 2026-11-22：MiniApi 升级到 Aspire 17.0.0，迁移 AppHost SDK 和 ApiService 项目注册，并启用 PostgreSQL 和 Redis REPL。方案与验证见 PD0005、PT0005。

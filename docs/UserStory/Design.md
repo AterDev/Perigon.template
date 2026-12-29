@@ -37,6 +37,7 @@
 | `Iter10-AuthenticationConfiguration` | [PD0014-AuthenticationConfiguration](./Iter10-AuthenticationConfiguration/PD0014-AuthenticationConfiguration.md) | 根据 Authentication 有效配置注册认证和授权验证；ComponentOption 不承载 AuthType | in-progress |
 | `Iter11-CodeFormatting` | [PD0015-CodeFormatting](./Iter11-CodeFormatting/PD0015-CodeFormatting.md) | 两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 | done |
 | `Iter12-AuthenticationExtensions` | [PD0016-AuthenticationExtensions](./Iter12-AuthenticationExtensions/PD0016-AuthenticationExtensions.md) | WebExtensions 统一注册认证。各方案支持独立开关，使用原生 Options 定制已注册方案。 | done |
+| `Iter13-AngularMaterialIcons` | [PD0017-AngularMaterialIcons](./Iter13-AngularMaterialIcons/PD0017-AngularMaterialIcons.md) | 两套 Angular 模板将 Material Symbols 字号固定为 24px，保持列表和菜单图标垂直对齐。 | done |
 
 ## 全局设计决策
 

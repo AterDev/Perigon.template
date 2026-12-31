@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- MiniApi 将 Perigon.PostgreSQL 和 Perigon.PostgreSQL.Tools 升级到 0.4.4，修复批量操作中 List<T>.Contains 无法翻译为 SQL 的问题，保留数组查询支持。
+
 - MiniApi 必须通过 `Perigon.PostgreSQL.Tools` 生成迁移和快照。ApiService 启动时自动迁移，失败则中止启动。已有表且无迁移历史的旧库须先核对并登记基线。
 
 - WebExtensions 统一注册认证。各方案支持独立开关，AddMiddlewareServices 可接收代码覆盖。

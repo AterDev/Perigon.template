@@ -3,7 +3,7 @@
   "isRoot": true,
   "tools": {
     "perigon.postgresql.tools": {
-      "version": "0.4.3",
+      "version": "0.4.4",
       "commands": [
         "dotnet-perigon"
       ],

@@ -8,7 +8,7 @@
 
 - API 使用 ASP.NET Core Minimal API。
 - ApiService 默认启用 Native AOT、Trim 与 Request Delegate Generator。
-- 数据库固定使用 PostgreSQL；AppHost 不包含内置 migration resource。
+- 数据库固定使用 PostgreSQL；结构迁移必须由 `Perigon.PostgreSQL.Tools` 生成，ApiService 启动时自动执行。
 
 ## Endpoint、服务与数据所有权
 

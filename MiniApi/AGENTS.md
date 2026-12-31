@@ -45,6 +45,12 @@
 - 优先源生成、显式注册和静态映射。不要用 warning suppression 或 linker descriptor 掩盖未理解的可达性问题。
 - 普通 Debug/Release build 不能代替 Native AOT publish；AOT-sensitive 变更还应运行发布产物验证真实绑定和序列化。
 
+## 数据库迁移（强制）
+
+- 实体、`DbSet` 或映射变更影响表、列、索引或约束时，必须使用项目本地的 `Perigon.PostgreSQL.Tools` 生成迁移和模型快照，审查后与模型变更一起提交。禁止手写或手改迁移和快照，禁止用 EF 迁移、直接改库或初始化 SQL 绕过迁移。
+- 按 [README](README.md#数据库迁移) 生成并验证迁移。工具失败或缺少对应产物时不得交付。已提交的迁移保持不变，后续修正通过新迁移完成。
+- ApiService 启动时由 `DatabaseInitService` 调用 `MigrateAsync`，按历史记录自动应用待执行迁移，再初始化数据。迁移失败时服务启动失败。禁止用 `EnsureCreatedAsync` 替代迁移。
+
 ## DTO 目录与命名（强制）
 
 - 模块中所有 DTO 放在该模块 `Models/{Entity}Dtos` 目录，例如 `Models/ResourceDtos`。

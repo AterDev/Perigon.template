@@ -7,20 +7,20 @@ using Microsoft.Extensions.Logging;
 namespace ApiService.Worker;
 
 /// <summary>
-/// 初始化数据库结构并写入演示用户
+/// 应用数据库迁移并写入演示用户
 /// </summary>
 public sealed class DatabaseInitService(
     IServiceProvider serviceProvider,
     ILogger<DatabaseInitService> logger
-) : BackgroundService
+) : IHostedService
 {
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public async Task StartAsync(CancellationToken stoppingToken)
     {
         using var scope = serviceProvider.CreateScope();
         try
         {
             var dbContext = scope.ServiceProvider.GetRequiredService<DefaultDbContext>();
-            await dbContext.EnsureCreatedAsync(stoppingToken);
+            await dbContext.MigrateAsync(stoppingToken);
 
             if (await InitModule.InitializeAsync(dbContext, stoppingToken))
             {
@@ -35,6 +35,12 @@ public sealed class DatabaseInitService(
         catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
         {
             logger.LogError(ex, "Database initialization failed");
+            throw;
         }
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        return Task.CompletedTask;
     }
 }

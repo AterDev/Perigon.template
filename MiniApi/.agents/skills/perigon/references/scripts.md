@@ -26,7 +26,7 @@
 
 ## Schema 与 OpenAPI
 
-MiniApi 没有内置 `EFMigrations.ps1` 或 `GenSwagger.ps1`。数据库 schema 使用项目选定的独立管线/工具管理；OpenAPI 从运行中的 `/openapi/v1.json` 获取。任何外部写操作必须先确认目标环境。
+MiniApi 没有内置 `EFMigrations.ps1` 或 `GenSwagger.ps1`。数据库迁移必须按 [后端约定](backend.md#数据库变更) 使用 `Perigon.PostgreSQL.Tools` 生成，由 ApiService 启动时自动执行；OpenAPI 从运行中的 `/openapi/v1.json` 获取。任何外部写操作必须先确认目标环境。
 
 ## AOT 验证占位
 

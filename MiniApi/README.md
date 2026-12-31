@@ -52,7 +52,24 @@ MiniApi 模板主要用于快速生成一套以 Minimal API 为核心的轻量�
 aspire start --non-interactive
 ```
 
-默认不包含数据库迁移服务；生成项目时选择 `--frontType Angular` 可包含并通过 AppHost 启动 Angular 前端，`--frontType None` 不创建前端资源。非生产环境的 OpenAPI JSON 位于 `/openapi/v1.json`，Swagger UI 位于 `/swagger`。
+生成项目时选择 `--frontType Angular` 可包含并通过 AppHost 启动 Angular 前端，`--frontType None` 不创建前端资源。非生产环境的 OpenAPI JSON 位于 `/openapi/v1.json`，Swagger UI 位于 `/swagger`。
+
+## 数据库迁移
+
+实体、`DbSet` 或映射变更影响表、列、索引或约束时，必须使用项目本地的 `Perigon.PostgreSQL.Tools` 生成迁移和模型快照，审查后与模型变更一起提交。禁止手写或手改迁移和快照，禁止用 EF 迁移、直接改库或初始化 SQL 绕过迁移。
+
+在项目根目录执行以下命令，将 `AddUserDisplayName` 换成本次变更的名称。
+
+```pwsh
+dotnet tool restore
+dotnet perigon migrations add AddUserDisplayName --project src/Definition/EntityFramework/EntityFramework.csproj --context DefaultDbContext
+```
+
+检查 `src/Definition/EntityFramework/Migrations` 下的迁移和 `DefaultDbContextModelSnapshot.cs`，特别留意删列、重建表和数据丢失风险。
+
+ApiService 启动时由 `DatabaseInitService` 调用 `MigrateAsync`，按历史记录自动应用待执行迁移，再初始化数据。迁移失败时服务启动失败。服务账号需要相应的建表和变更权限。日常开发无需手动执行 `database update`。
+
+旧项目若已用 `EnsureCreatedAsync` 建表且没有迁移历史，首次升级前先备份，在仅包含与现有结构一致的初始迁移时使用该工具的 `database baseline` 校验并登记基线。校验失败时先核对差异，禁止直接重放建表迁移。
 
 ## AOT 与数据访问
 

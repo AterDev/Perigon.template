@@ -1,5 +1,7 @@
 # 项目跟踪
 
+- PD0018 / PT0018：MiniApi 使用 Perigon.PostgreSQL.Tools 0.4.3 生成迁移和快照，ApiService 启动时自动执行。打包、生成项目构建和 win-x64 Native AOT 发布通过。PostgreSQL 18 验证首次迁移、重启幂等、增量加列保留原数据及未知迁移阻止启动。原 AppHost 测试中 ApiService 未就绪且清理连接超时。生成项目临时改用独立 PostgreSQL 和内存缓存后，29 项测试全部通过。
+
 - PD0015 / PT0015：两个模板的 AI 工作流在编写、修改或生成 C# 后使用 `dotnet format` 格式化本次变更的文件。 两个模板的 .editorconfig 均建议采用块体方法和 Allman 换行风格。
 
 - PD0016 / PT0016：WebExtensions 统一注册认证。各方案支持独立开关，使用原生 Options 定制已注册方案。

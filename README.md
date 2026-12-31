@@ -78,7 +78,7 @@ dotnet new perigon-webapi -n <projectname>
 `ApiStandard` 目录运行 `.\scripts\EFMigrations.ps1 Init` 生成迁移；EF CLI 使用默认的
 `AdminService` 作为启动项目，AppHost 启动或发布的 Kubernetes Job 会执行迁移。
 
-`MiniApi` 不包含 EF Core 迁移服务，也不要求运行该迁移脚本；请按项目的 PostgreSQL 数据访问约定管理数据库变更。
+`MiniApi` 必须使用 `Perigon.PostgreSQL.Tools` [生成迁移和快照](MiniApi/README.md#数据库迁移)，ApiService 启动时自动执行迁移。
 
 ## 运行项目
 
